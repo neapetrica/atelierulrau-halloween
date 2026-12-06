@@ -16,7 +16,8 @@ Prima partidă de Crăciun terminată, câștigată sau pierdută, deblochează 
 ## Surse și verificare
 - `src/christmas-shell.html`: interfață responsive.
 - `src/christmas-engine.js`: fizică, trasee, ceas, inventar, reparații, timeline.
-- `src/christmas-art.js`: hartă, personaje articulate și cinematice procedurale.
+- `src/christmas-art.js`: hartă nocturnă, gresie de 32 px în OffscreenCanvas, mobilier texturat, lumini și cinematice.
+- `src/christmas-assets.js`: 58 de ilustrații SVG cache-uite (personaje, ipostaze, sanie, brad, canapea și jucării).
 - `src/christmas-ui.js`: input, audio, catalog și capitole.
 - `src/christmas-catalog.json`: instantaneul catalogului și regulile educative.
 - `src/christmas-images.json`: 83 de fotografii oficiale, miniaturi WebP integrate offline (~0,76 MB în JSON).
@@ -24,6 +25,7 @@ Prima partidă de Crăciun terminată, câștigată sau pierdută, deblochează 
 
 Build offline: `python tools/build-game.py`.
 Teste originale: `node qa/game.test.cjs`.
+Audit vizual automat: `node qa/christmas-visual.test.cjs` (integritate logică/date, asset-uri SVG și randare simulată).
 Teste noi: `node qa/christmas.test.cjs` (21 de grupuri, inclusiv planificarea coșului, potrivirea pe operații și o partidă completă cu colectare fizică).
 Refresh opțional de catalog, necesită rețea, requests și beautifulsoup4: `python tools/refresh-christmas-catalog.py`. Apoi rulează `python tools/prepare-christmas-education.py` (necesită și Pillow), care verifică fotografiile și aplică regulile educative și pozițiile din depozit. Datele noi trebuie revizuite înainte de build.
 
