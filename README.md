@@ -30,3 +30,6 @@ Teste noi: `node qa/christmas.test.cjs` (21 de grupuri, inclusiv planificarea co
 Refresh opțional de catalog, necesită rețea, requests și beautifulsoup4: `python tools/refresh-christmas-catalog.py`. Apoi rulează `python tools/prepare-christmas-education.py` (necesită și Pillow), care verifică fotografiile și aplică regulile educative și pozițiile din depozit. Datele noi trebuie revizuite înainte de build.
 
 `game-sources.zip` conține sursele, catalogul și testele celor două capitole. Testele automate nu înlocuiesc verificarea pe telefoane reale, în special Safari/iOS, audio și performanța pe dispozitive mai vechi.
+
+## Cartea de Craciun (7 decembrie 2026)
+Intro cinematografic fullscreen: inchidere, apel in magazinul gol, Bucuresti ilustrat schematic, aterizare si revenirea lui Eugen. Pagina 4 este gameplay-ul educational; pagina 5 este epilogul. `src/christmas-story.js` randeaza scena separat, fara sa mute geometria sau pozitiile produselor. ESC sare peste; Space continua. Animatiile respecta optiunea reduced motion.
