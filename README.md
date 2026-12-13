@@ -33,3 +33,6 @@ Refresh opțional de catalog, necesită rețea, requests și beautifulsoup4: `py
 
 ## Cartea de Craciun (7 decembrie 2026)
 Intro cinematografic fullscreen: inchidere, apel in magazinul gol, Bucuresti ilustrat schematic, aterizare si revenirea lui Eugen. Pagina 4 este gameplay-ul educational; pagina 5 este epilogul. `src/christmas-story.js` randeaza scena separat, fara sa mute geometria sau pozitiile produselor. ESC sare peste; Space continua. Animatiile respecta optiunea reduced motion.
+
+## Ilustratii furnizate de utilizator (13 decembrie 2026)
+Cele trei imagini sunt incluse offline in `src/christmas-story-images.json` (WebP, aproximativ 627 KiB in total inainte de base64). Zborul, atelierul si finalul victorios folosesc ilustratiile cu panoramare/zoom, ninsoare si efecte de lumina Canvas. Nu sunt animatii scheletale ale personajelor. Modul reduced motion opreste miscarea; pe ecrane portret cadrul pastreaza toate personajele, peste un fundal difuz cache-uit. Harta jucabila, geometria, catalogul si fotografiile produselor raman separate.
