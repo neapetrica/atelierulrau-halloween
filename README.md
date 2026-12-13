@@ -17,7 +17,7 @@ Prima partidă de Crăciun terminată, câștigată sau pierdută, deblochează 
 - `src/christmas-shell.html`: interfață responsive.
 - `src/christmas-engine.js`: fizică, trasee, ceas, inventar, reparații, timeline.
 - `src/christmas-art.js`: hartă nocturnă, gresie de 32 px în OffscreenCanvas, mobilier texturat, lumini și cinematice.
-- `src/christmas-assets.js`: 58 de ilustrații SVG cache-uite (personaje, ipostaze, sanie, brad, canapea și jucării).
+- `src/christmas-assets.js`: 82 de ilustrații SVG cache-uite (personaje, ipostaze, sanie, brad, canapea și jucării).
 - `src/christmas-ui.js`: input, audio, catalog și capitole.
 - `src/christmas-catalog.json`: instantaneul catalogului și regulile educative.
 - `src/christmas-images.json`: 83 de fotografii oficiale, miniaturi WebP integrate offline (~0,76 MB în JSON).
@@ -31,8 +31,8 @@ Refresh opțional de catalog, necesită rețea, requests și beautifulsoup4: `py
 
 `game-sources.zip` conține sursele, catalogul și testele celor două capitole. Testele automate nu înlocuiesc verificarea pe telefoane reale, în special Safari/iOS, audio și performanța pe dispozitive mai vechi.
 
-## Cartea de Craciun (7 decembrie 2026)
-Intro cinematografic fullscreen: inchidere, apel in magazinul gol, Bucuresti ilustrat schematic, aterizare si revenirea lui Eugen. Pagina 4 este gameplay-ul educational; pagina 5 este epilogul. `src/christmas-story.js` randeaza scena separat, fara sa mute geometria sau pozitiile produselor. ESC sare peste; Space continua. Animatiile respecta optiunea reduced motion.
+## Decoruri ilustrate
+Cele trei imagini furnizate sunt incluse offline in `src/christmas-story-images.json` (WebP, aproximativ 627 KiB inainte de base64). Rendererul activ foloseste portiuni de decor fara personaje statice, peste care animeaza personajele articulate. Harta jucabila si fotografiile produselor raman separate.
 
-## Ilustratii furnizate de utilizator (13 decembrie 2026)
-Cele trei imagini sunt incluse offline in `src/christmas-story-images.json` (WebP, aproximativ 627 KiB in total inainte de base64). Zborul, atelierul si finalul victorios folosesc ilustratiile cu panoramare/zoom, ninsoare si efecte de lumina Canvas. Nu sunt animatii scheletale ale personajelor. Modul reduced motion opreste miscarea; pe ecrane portret cadrul pastreaza toate personajele, peste un fundal difuz cache-uit. Harta jucabila, geometria, catalogul si fotografiile produselor raman separate.
+## Regie animata, 13 decembrie 2026
+`src/christmas-cartoon.js` foloseste decoruri decupate din ilustratiile furnizate, fara personaje statice dublate. Personajele au 6 componente SVG articulate, clipit la intervale de 2–4 secunde, privire, respiratie, anticipare de 120 ms si aterizare elastica. `StoryTimelinePlayer` ruleaza introducerea de 20,5 secunde si finalul de 7 secunde. Tap/Space continua, ESC sare peste, fara sa redea retroactiv sunetele scenelor sarite. `src/christmas-fx.js` pastreaza efectele de iris, colectare si celebrare separat de starea jocului. Testul timeline-ului a fost actualizat pentru noile durate si indicii audio; testele de colectare, geometrie si Halloween raman active. Tinta este 60 FPS prin requestAnimationFrame si cache de SVG/decoruri; performanta depinde de dispozitiv.
