@@ -31,8 +31,6 @@ Refresh opțional de catalog, necesită rețea, requests și beautifulsoup4: `py
 
 `game-sources.zip` conține sursele, catalogul și testele celor două capitole. Testele automate nu înlocuiesc verificarea pe telefoane reale, în special Safari/iOS, audio și performanța pe dispozitive mai vechi.
 
-## Decoruri ilustrate
-Cele trei imagini furnizate sunt incluse offline in `src/christmas-story-images.json` (WebP, aproximativ 627 KiB inainte de base64). Rendererul activ foloseste portiuni de decor fara personaje statice, peste care animeaza personajele articulate. Harta jucabila si fotografiile produselor raman separate.
+## Povestea de Ajun
 
-## Regie animata, 13 decembrie 2026
-`src/christmas-cartoon.js` foloseste decoruri decupate din ilustratiile furnizate, fara personaje statice dublate. Personajele au 6 componente SVG articulate, clipit la intervale de 2–4 secunde, privire, respiratie, anticipare de 120 ms si aterizare elastica. `StoryTimelinePlayer` ruleaza introducerea de 20,5 secunde si finalul de 7 secunde. Tap/Space continua, ESC sare peste, fara sa redea retroactiv sunetele scenelor sarite. `src/christmas-fx.js` pastreaza efectele de iris, colectare si celebrare separat de starea jocului. Testul timeline-ului a fost actualizat pentru noile durate si indicii audio; testele de colectare, geometrie si Halloween raman active. Tinta este 60 FPS prin requestAnimationFrame si cache de SVG/decoruri; performanta depinde de dispozitiv.
+Decorurile, personajele și renii sunt desenați în Canvas în src/christmas-cartoon.js. Ilustrațiile originale din christmas-story-images.json rămân în arhivă și în pachetul offline. Scenele folosesc decoruri vectoriale noi. Camera se adaptează spațiului dintre comenzi și subtitrări. StoryTimelinePlayer controlează introducerea de 20,5 secunde, efectele sonore și finalul de 7 secunde. Tap sau Space avansează, iar ESC sare peste poveste. Efectele din timpul jocului sunt în christmas-fx.js.
