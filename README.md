@@ -34,3 +34,6 @@ Refresh opțional de catalog, necesită rețea, requests și beautifulsoup4: `py
 ## Povestea de Ajun
 
 Decorurile, personajele și renii sunt desenați în Canvas în src/christmas-cartoon.js. Ilustrațiile originale din christmas-story-images.json rămân în arhivă și în pachetul offline. Scenele folosesc decoruri vectoriale noi. Camera se adaptează spațiului dintre comenzi și subtitrări. StoryTimelinePlayer controlează introducerea de 20,5 secunde, efectele sonore și finalul de 7 secunde. Tap sau Space avansează, iar ESC sare peste poveste. Efectele din timpul jocului sunt în christmas-fx.js.
+## Povestea de Ajun
+
+Decorurile, personajele și renii sunt desenați în Canvas în src/christmas-cartoon.js. Ilustrațiile originale din christmas-story-images.json rămân în arhivă și în pachetul offline. Scenele folosesc decoruri vectoriale noi. Camera se adaptează spațiului dintre comenzi și subtitrări. StoryTimelinePlayer controlează introducerea de 20,5 secunde, efectele sonore și finalul de 7 secunde. Tap sau Space avansează, iar ESC sare peste poveste. Efectele din timpul jocului sunt în christmas-fx.js.
