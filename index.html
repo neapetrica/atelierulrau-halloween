@@ -285,6 +285,7 @@ body.little>:not(#junior):not(script):not(style){display:none!important}
 #junior dialog input{padding:10px;width:86px;font-size:20px}
 #junior ul{padding:0;list-style:none}#junior li a{display:flex;align-items:center;gap:12px;padding:6px;color:#0c514c;font-size:15px}
 #junior li img{width:64px;height:64px;object-fit:contain;background:white;border-radius:9px}
+#junior .repeat.needs-tap{outline:4px solid #ffdc53;box-shadow:0 0 16px #fc3}
 </style>
 <div id="junior"><canvas aria-label="Atelierul Moșului. Atinge triunghiul verde ca să începi."></canvas>
 <button class="sound" aria-label="Sunet" aria-pressed="true"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M2 11h6L17 4v24l-9-7H2z"/><path class="waves" d="M21 10q6 6 0 12m4-17q11 11 0 22" stroke="currentColor" stroke-width="3" fill="none"/></svg></button>
@@ -1581,22 +1582,96 @@ let W,H,mobile,ratio,stage='home',level=0,t=0,time=0,last=0,progress=0,attempt=0
 let ctx,source,spoken='',voiceId=0;const buffers=new Map();
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b)),ease=x=>clamp(x)**2*(3-2*clamp(x)),mix=(a,b,f)=>a+(b-a)*f;
 const task=()=>tasks[level],item=()=>level===6?'driver':task()[0];
-function audio(){
- try{ctx??=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume().catch(()=>{});}catch{}
+// One persistent media element keeps the gesture grant between spoken instructions.
+const player=document.createElement('audio');
+player.preload='auto';
+player.setAttribute('playsinline','');
+player.setAttribute('aria-hidden','true');
+root.append(player);
+const urls=new Map();
+let usePlayer=false,waiting=false,watch=0,systemVoice=false;
+const valid=token=>token===voiceId&&enabled&&sound&&!document.hidden&&!adults.open;
+const bytes=id=>Uint8Array.from(atob(V[id][1]),b=>b.charCodeAt(0));
+function pending(value){
+ waiting=value;root.querySelector('.repeat').classList.toggle('needs-tap',value)
 }
-function stop(){voiceId++;if(source){source.stop();source=null}window.speechSynthesis?.cancel()}
+function audio(){
+ if(usePlayer)return;
+ try{
+  ctx??=new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state!=='running')ctx.resume().catch(()=>{});
+ }catch{usePlayer=true}
+}
+function stop(){
+ voiceId++;clearTimeout(watch);pending(false);
+ if(source){try{source.stop()}catch{}source.disconnect();source=null}
+ player.onerror=null;player.onplaying=null;player.onended=null;player.pause();
+ if(systemVoice){window.speechSynthesis?.cancel();systemVoice=false}
+}
+function system(id,token){
+ if(!valid(token))return;
+ clearTimeout(watch);player.onerror=null;player.onplaying=null;player.pause();
+ const synth=window.speechSynthesis;
+ if(!synth||!window.SpeechSynthesisUtterance){pending(true);return}
+ const msg=new SpeechSynthesisUtterance(V[id][0]);msg.lang='ro-RO';msg.rate=.86;
+ const ro=synth.getVoices().find(v=>/^ro(-|_|$)/i.test(v.lang));if(ro)msg.voice=ro;
+ msg.onerror=()=>{if(valid(token))pending(true)};
+ systemVoice=true;synth.speak(msg)
+}
+function media(id,token){
+ if(!valid(token))return;
+ usePlayer=true;clearTimeout(watch);
+ if(source){try{source.stop()}catch{}source.disconnect();source=null}
+ if(!urls.has(id))urls.set(id,URL.createObjectURL(new Blob([bytes(id)],{type:'audio/mpeg'})));
+ const url=urls.get(id);
+ player.onerror=null;
+ if(player.src!==url||player.error)player.src=url;
+ else{try{player.currentTime=0}catch{}}
+ let failed=false;
+ const fail=err=>{
+  if(!valid(token)||failed)return;
+  failed=true;clearTimeout(watch);
+  if(err?.name==='NotAllowedError'){pending(true);return}
+  system(id,token)
+ };
+ player.onerror=()=>{if(player.error)fail(player.error)};
+ player.onplaying=()=>{if(valid(token)){clearTimeout(watch);pending(false)}};
+ watch=setTimeout(()=>{if(valid(token)&&player.currentTime===0)fail()},1800);
+ try{player.play()?.catch(fail)}catch(err){fail(err)}
+}
 async function speak(id){
  stop();spoken=id;voiceAt=time+V[id][2]+3.5;
- if(!sound)return;
+ if(!sound||document.hidden||adults.open)return;
  const token=voiceId;
+ if(usePlayer||!ctx||ctx.state==='closed'){media(id,token);return}
+ // Do not wait indefinitely for a suspended audio context or an unsupported decoder.
+ watch=setTimeout(()=>media(id,token),1000);
  try{
-  if(!buffers.has(id))buffers.set(id,ctx.decodeAudioData(Uint8Array.from(atob(V[id][1]),b=>b.charCodeAt(0)).buffer));
-  const b=await buffers.get(id);if(token!==voiceId)return;
+  if(ctx.state!=='running')await ctx.resume();
+  if(!valid(token)||usePlayer)return;
+  if(ctx.state!=='running'){media(id,token);return}
+  if(!buffers.has(id))buffers.set(id,new Promise((ok,fail)=>ctx.decodeAudioData(bytes(id).buffer,ok,fail)));
+  const b=await buffers.get(id);
+  if(!valid(token)||usePlayer)return;
+  if(ctx.state!=='running'||!b?.duration){media(id,token);return}
   source=ctx.createBufferSource();source.buffer=b;source.connect(ctx.destination);source.start();
- }catch{if(token===voiceId&&window.speechSynthesis){const msg=new SpeechSynthesisUtterance(V[id][0]);msg.lang='ro-RO';msg.rate=.86;speechSynthesis.speak(msg)}}
+  clearTimeout(watch);
+  const started=ctx.currentTime;
+  watch=setTimeout(()=>{if(valid(token)&&ctx.currentTime<=started)media(id,token)},450)
+ }catch{if(!usePlayer)media(id,token)}
 }
+// On touch devices activation may arrive at release, after pointerdown.
+function retryVoice(){
+ if(!enabled||!sound||adults.open||document.hidden||!spoken)return;
+ if(waiting)speak(spoken);
+ else if(!usePlayer&&ctx&&ctx.state!=='running')audio()
+}
+canvas.addEventListener('touchend',retryVoice,{passive:true});
+canvas.addEventListener('pointerup',retryVoice);
+canvas.addEventListener('click',retryVoice);
+
 function chime(notes=[523,659,784]){
- if(!sound||!ctx)return;
+ if(!sound||!ctx||ctx.state!=='running')return;
  notes.forEach((f,i)=>{const a=ctx.currentTime+i*.12,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.001,a);g.gain.exponentialRampToValueAtTime(.082,a+.02);g.gain.exponentialRampToValueAtTime(.001,a+.35);o.connect(g);g.connect(ctx.destination);o.start(a);o.stop(a+.4)});
 }
 function change(name,voice){
@@ -1889,13 +1964,13 @@ gate.onsubmit=e=>{
  }
 };
 area.querySelector('button').onclick=()=>{
- enabled=false;stop();adults.close();root.remove();document.body.classList.remove('little');
+ enabled=false;stop();adults.close();root.remove();for(const url of urls.values())URL.revokeObjectURL(url);document.body.classList.remove('little');
  document.getElementById('startScreen').hidden=false;document.getElementById('startChristmas').focus();
 };
 document.addEventListener('visibilitychange',()=>{
  if(!enabled)return;
- if(document.hidden){stop();held=false;finger=null;ctx?.suspend()}
- else{last=0;if(ctx&&sound){ctx.resume().catch(()=>{});if(spoken)speak(spoken)}}
+ if(document.hidden){stop();held=false;finger=null;ctx?.suspend().catch(()=>{})}
+ else{last=0;if(sound&&!adults.open&&spoken&&stage!=='home'){audio();speak(spoken)}}
 });
 addEventListener('resize',resize);resize();change('home');requestAnimationFrame(tick);
 })();</script></body></html>

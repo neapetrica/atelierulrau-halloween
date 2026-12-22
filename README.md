@@ -2,7 +2,7 @@
 
 ## Atelierul Moșului · 3+
 
-Deschide `index.html` și atinge triunghiul verde. Indicațiile audio în limba română pornesc la acest prim gest. Butonul din dreapta sus repetă indicația, iar difuzorul din stânga controlează sunetul. Jocul funcționează offline. Nu solicită microfonul.
+Deschide `index.html` și atinge triunghiul verde. Indicațiile audio în limba română pornesc la acest prim gest. Butonul din dreapta sus repetă indicația, iar difuzorul din stânga controlează sunetul. Jocul funcționează offline. Nu solicită microfonul. Dacă Web Audio nu pornește, jocul redă aceleași fișiere MP3 prin playerul HTML5. Dacă butonul de repetare se aprinde în galben, atinge-l pentru a porni vocea.
 
 Alege o imagine, urmărește livrarea lui Piko și ajută-l pe Tobi să repare. Poți trage piesele, ține apăsat sau freca ecranul. Atingerile repetate ajută copiii care întâmpină dificultăți cu gesturile. După două alegeri greșite apare un indiciu luminos. Nu există cronometru sau penalizări. După cinci jucării, urmează patina, șurubul și cadoul. Moșul decolează și acordă medalia Micul Meșter.
 
