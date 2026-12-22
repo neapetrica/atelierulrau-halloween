@@ -545,8 +545,8 @@ const ChristmasArt=(()=>{
    const y=drill?192:edge(v)-lift;
    const side=drill?1:-1,shoulder=drill?x+139:Math.max(95,x-97);
    s.pointX=x;s.pointY=edge(v);
-   s.focus=drill?x+81:cut?x-22:hand?x-48:360+(x-360)*.55;
-   c.save();c.beginPath();c.rect(0,0,600,174);c.clip();
+   s.focus=drill?x+81:cut?x-22:hand?x-48:350+(x-360)*.76;
+   c.save();c.beginPath();c.rect(-50,-33,700,207);c.clip();
    actor(c,'Tobi',shoulder+side*22,204,time,{scale:2.87,reaching:true,reduced});
    c.restore();
    box(-50,174,700,71,'#885039',0);box(-50,174,700,10,'#d58f56',0);
