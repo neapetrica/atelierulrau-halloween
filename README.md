@@ -11,3 +11,5 @@ Catalogul și fotografiile sunt incluse pentru utilizare offline. Jocul este o s
 Reconstruire cu Python 3 — python tools/build-game.py
 
 Fotografiile celor 42 de produse afișate sunt incluse offline la 480 sau 520 px pe latură, din originale AtelierulTau.ro de 600 px. Verificarea acoperirii se rulează cu node qa/photos.cjs.
+
+Animațiile folosesc fotografiile modelelor alese și reprezintă schematic burghiele, biții și pânzele. Verificarea cadrelor pentru fiecare produs compatibil se face cu Playwright Core folosind node qa/repair-tools.cjs sau node qa/repair-tools.cjs ios.

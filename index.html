@@ -413,6 +413,52 @@ const ChristmasArt=(()=>{
    photos.set(p.sku,im);return im
  }
  function productPhoto(c,p,x,y,w,h){if(!p)return;const im=productImage(p);if(im.complete&&im.naturalWidth){const f=Math.min(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,x+(w-im.naturalWidth*f)/2,y+(h-im.naturalHeight*f)/2,im.naturalWidth*f,im.naturalHeight*f);}else label(c,p.brand,x+w/2,y+h/2,8);}
+ // Catalog coordinates are normalized to 180 units. Origin = chuck, shoe, pad or sponge edge.
+ const mounts={
+  DF0300:[8,34,.78,108,96],
+  '06039B5007':[72,32,1,132,88,'M72 20L96 0H180V180H70L70 139L102 117L98 64L72 45Z'],
+  '06039D8005':[52,34,.92,123,94,'M51 23L80 8L96 0H180V180H69L69 133L98 111L99 63L51 44Z'],
+  'DCD771D2-QW':[39,32,.89,128,95,'M39 18L96 0H180V180H79L79 142L115 121L94 78L88 52H39Z'],
+  '4513896':[65,34,1,143,98,'M65 22L112 4L180 0V180H88L88 132L118 115L116 58L65 47Z'],
+  '06033A0020':[46,157,.81,97,26,'M0 0H180V180H70L47 157H0Z'],
+  '06033A0101':[47,159,.8,99,26,'M0 0H180V99L132 123L132 134L47 157H0Z'],
+  '06033A0120':[56,162,.78,101,28,'M0 0H180V145L56 162H0Z'],
+  '06015B4020':[49,141,.86,106,16,'M0 0H180V122L49 141H0Z'],
+  '06033A0220':[49,165,.77,99,20,'M0 0H180V146L49 165H0Z'],
+  '06033A3000':[48,173,.82,50,59,'M0 38H180V180H0Z'],
+  BO5041:[49,142,.97,54,49],
+  DWE6423:[47,132,.98,44,55],
+  '578202':[60,98,1.98,61,61,'M43 69L58 55L79 50L94 56L93 65L78 69L75 78L75 94L61 99L44 97L40 92Z'],
+  '201114':[33,53,.83,43,22,'M1 22L58 1L89 23L33 54L1 29Z'],
+  '201083':[32,61,.81,43,25,'M1 23L58 0L89 22L89 41L32 62L1 41Z'],
+  '225168':[66,146,.49,78,54]
+ };
+ const sprites=new WeakMap();
+ function isolated(p){
+   const im=productImage(p);
+   if(!im.naturalWidth)return null;
+   if(sprites.has(im))return sprites.get(im);
+   const img=offscreen(im.naturalWidth,im.naturalHeight),g=img.getContext('2d');
+   g.save();g.scale(img.width/180,img.height/180);
+   const mask=mounts[p.sku]?.[5];if(mask)g.clip(new Path2D(mask));
+   g.drawImage(im,0,0,180,180);g.restore();
+   const raw=g.getImageData(0,0,img.width,img.height),d=raw.data;
+   for(let j=0;j<d.length;j+=4){
+     const m=Math.min(d[j],d[j+1],d[j+2]);
+     if(m>218)d[j+3]*=Math.max(0,(249-m)/31);
+   }
+   g.putImageData(raw,0,0);sprites.set(im,img);return img
+ }
+ function toolBody(c,p,x,y,angle=0,zoom=1){
+   const m=mounts[p.sku],img=isolated(p);
+   if(!img||!m)return null;
+   const [ax,ay,z,hx,hy]=m,k=z*zoom;
+   // Correct the perspective of the photographed shoe so it sits on the work surface.
+   const slope=p.capabilities.includes('jigsawT')?.27:0;
+   c.save();c.translate(x,y);c.rotate(angle);c.scale(k,k);c.transform(1,slope,0,1,0,0);
+   c.drawImage(img,-ax,-ay,180,180);c.restore();
+   return [x+k*((hx-ax)*Math.cos(angle)-(hy-ay+slope*(hx-ax))*Math.sin(angle)),y+k*((hx-ax)*Math.sin(angle)+(hy-ay+slope*(hx-ax))*Math.cos(angle))]
+ }
  function demonstration(c,s,reduced){
   const r=Christmas.recipes[s.toy],playing=s.demoKind==='operation'&&s.real<s.demoUntil&&s.step>0;
   const i=playing?s.lastOperation:Math.min(2,s.step),op=r.operations[i][0],id=s.toy;
@@ -473,14 +519,14 @@ const ChristmasArt=(()=>{
   else{
    const drill=op==='drill'||op==='screw',cut=op.startsWith('cut'),hand=op==='hand',curve=id===4;
    const edge=q=>192-(curve?42*4*q*(1-q):0);
-   const v=hand?.5-.49*Math.cos(a*Math.PI*5):op==='sand'?.5-.48*Math.cos(a*Math.PI*3):a;
+   const v=hand?.5-.49*Math.cos(a*Math.PI*5):op==='sand'?.5-.48*Math.cos(a*Math.PI*3):cut?1-a:a;
    const x=drill?(id===1?334:403):op==='sand'?265+193*v:213+298*v;
    const y=drill?192:edge(v)-lift;
-   const shoulder=Math.max(102,x-(drill?170:105));
+   const side=drill?1:-1,shoulder=drill?x+139:Math.max(95,x-97);
    s.pointX=x;s.pointY=edge(v);
-   s.focus=drill?x-93:cut?x-63:360;
+   s.focus=drill?x+68:cut?x-15:hand?x-44:360;
    c.save();c.beginPath();c.rect(0,0,600,174);c.clip();
-   actor(c,'Tobi',shoulder-26,204,time,{scale:2.87,reaching:true,reduced});
+   actor(c,'Tobi',shoulder+side*22,204,time,{scale:2.87,reaching:true,reduced});
    c.restore();
    box(0,174,600,71,'#885039',0);box(0,174,600,10,'#d58f56',0);
    // Reuse the same mounting point and profile across consecutive operations.
@@ -489,7 +535,7 @@ const ChristmasArt=(()=>{
     if(cut){
      c.save();c.translate(0,ease((u-.8)/.2)*80);c.globalAlpha=1-ease((u-.8)/.2);
      c.beginPath();c.moveTo(212,135);for(let n=0;n<=60;n++)c.lineTo(212+5*n,edge(n/60));c.lineTo(512,135);c.clip();wood(212,135,300,106);c.restore();
-     for(let n=0;n<60;n++)stroke(n/60<a?ink:'#a66031',n/60<a?5:2,[212+5*n,edge(n/60)],[217+5*n,edge((n+1)/60)]);
+     for(let n=0;n<60;n++)stroke(n/60>1-a?ink:'#a66031',n/60>1-a?5:2,[212+5*n,edge(n/60)],[217+5*n,edge((n+1)/60)]);
     }
    }else{
     wood(181,192,365,48);
@@ -502,42 +548,85 @@ const ChristmasArt=(()=>{
     else for(let j=0;j<4;j++)box(231+j*24,208,13,16,ink);
    }
    for(const j of (cut||id===2||curve?[211,501]:[186,538])){box(j,203,12,59,metal);box(j-9,196,31,16,ink);box(j-9,251,31,13,red);}
-   let gripX=x,gripY=y-60;
+   let grip;
    if(drill){
-    const screw=op==='screw',depth=screw?28*a:32*Math.sin(a*Math.PI),tip=192+depth-lift*.56-(screw?28:0);
-    s.pointY=screw?164+depth:192+depth*.45;
-    box(x-4,192,8,screw?31:32*Math.sin(Math.min(.5,a)*Math.PI),ink,1);
-    if(screw){box(x-4,164+depth,8,28,metal);box(x-11,159+depth,22,7,'#677c90',2);}
-    box(x-4,tip-40,8,40,metal,1);
-    if(screw){box(x-8,tip-41,16,24,ink);box(x-8,tip-25,16,5,gold);}
-    if(!screw)
-    for(let k=0;k<6;k++){const h=tip-39+6*k+Math.sin(spin)*2;stroke(ink,2,[x-4,h],[x+4,h+4]);}
-    box(x-15,tip-61,30,24,ink);box(x-22,tip-110,44,53,blue);box(x-22,tip-71,44,9,metal);
-    box(x-95,tip-106,82,24,blue);box(x-113,tip-127,27,65,ink);box(x-107,tip-123,8,51,red);
-    for(let j=0;j<4;j++)box(x-16+j*8,tip-104,4,11,ink,1);
-    box(x-18,tip-83,36,6,'#ffffff77');gripX=x-57;gripY=tip-94;
+    const screw=op==='screw',depth=screw?28*a:32*Math.sin(a*Math.PI);
+    const seat=192+(screw?depth-28:depth),tip=seat-lift*.64;
+    const length=screw?26:44,head=tip-length;
+    s.pointY=screw?seat:192+depth*.45;
+    // Cutaway of the pilot hole, then the screw entering the same pilot hole.
+    box(x-4,192,8,screw?31:32*Math.sin(Math.min(.5,a)*Math.PI),'#613920',1);
+    if(screw){
+     box(x-3,seat,6,29,'#7c92a5',1);
+     for(let i=0;i<6;i++)stroke(light,1.3,[x-4,seat+3+4*i],[x+4,seat+1+4*i]);
+     box(x-10,seat-4,20,6,'#879db5',2);
+     stroke(ink,2,[x-7*Math.cos(a*26),seat-3],[x+7*Math.cos(a*26),seat-3]);
+    }
+    const phase=screw?a*26:spin;
+    const steel=c.createLinearGradient(x-5,0,x+5,0);
+    steel.addColorStop(0,'#1c2a38');steel.addColorStop(.52,'#eef5fa');steel.addColorStop(1,'#425463');
+    if(screw){
+     box(x-5,head-3,10,length-6,steel,1);
+     box(x-5,head+4,10,4,products[2].brand==='Makita'?'#259b9b':'#222c38',1);
+     stroke('#566673',5,[x,tip-12],[x,tip-2]);
+     stroke(light,1.6,[x+3*Math.sin(phase),head+10],[x+2*Math.sin(phase),tip-4]);
+    }else{
+     box(x-4,head-4,8,length+2,steel,1);
+     for(let i=0;i<5;i++){
+      const h=tip-36+6*i+(phase%6);
+      stroke(ink,2.6,[x-4,h],[x+4,h+4])
+     }
+     stroke(ink,2,[x-4,tip-3],[x,tip],[x+4,tip-3]);
+    }
+    grip=toolBody(c,products[0],x,head,-Math.PI/2,.87);
+    stroke('#98adbd',2,[x-5,head],[x+5,head]);
    }else if(hand){
-    c.save();c.translate(x,y);c.rotate(Math.atan((curve?168*(2*v-1):0)/298));box(-31,-22,62,22,'#64667b');box(-31,-5,62,5,'#c7c6de');c.restore();gripY=y-24;
+    const angle=Math.atan((curve?168*(2*v-1):0)/298);
+    const sponge=products[2],tilt=sponge.sku==='201114'?.47:sponge.sku==='201083'?.34:.38;
+    grip=toolBody(c,sponge,x,y,angle+tilt);
+    if(grip)grip[1]-=7;
+    c.save();c.translate(x,y);c.rotate(angle);
+    stroke('#ffe4a6',2,[-14,0],[14,0]);c.restore();
    }else if(cut){
-    box(x-4,y-15+Math.sin(spin)*8,8,86,metal,1);
-    for(let n=0;n<9;n++)stroke(ink,2,[x+3,y+n*6+Math.sin(spin)*8],[x+8,y+n*6-3+Math.sin(spin)*8]);
-    box(x-51,y-10,81,10,metal);box(x-58,y-58,76,45,blue,11);box(x-13,y-26,24,13,ink);
-    stroke(blue,14,[x-48,y-53],[x-48,y-78],[x+5,y-78],[x+5,y-54]);box(x-45,y-55,50,5,'#ffffff88');for(let j=0;j<5;j++)box(x-50+j*7,y-42,4,17,ink,2);
-    gripX=x-23;gripY=y-78;
+    const narrow=products[1].capabilities.includes('bladeCurve'),b=narrow?3:5;
+    const strokeY=y-14+Math.sin(spin)*8;
+    box(x-b,strokeY,b*2,83,'#a6b3ba',1);
+    stroke(light,1.4,[x+b-1,strokeY],[x+b-1,strokeY+80]);
+    for(let n=0;n<16;n++){const h=strokeY+8+n*4.5;stroke(ink,1.4,[x-b,h],[x-b-2,h-2],[x-b,h+2])}
+    grip=toolBody(c,products[0],x,y);
+    box(x-24,y-4,62,4,'#adb9bc',2);
    }else{
-    box(213,192,x-171,11,'#ffdf95');
-    box(x-47+Math.sin(spin)*2,y-9,94,9,'#b48ad1');box(x-45,y-18,90,10,ink);
-    box(x-32,y-62,64,46,blue,14);box(x+22,y-45,50,23,ink);box(x-26,y-73,52,19,ink,10);
-    for(let k=0;k<5;k++)box(x-22+k*10,y-49,5,15,ink);gripY=y-68;
+    const reach=265+193*(.5-.48*Math.cos(Math.min(1,a*3)*Math.PI));
+    box(213,192,reach-166,10,'#ffdf95');
+    const shift=moving?2.3*Math.sin(spin):0;
+    box(x-42+shift,y-11,84,8,'#202838',4);
+    grip=toolBody(c,products[0],x+shift,y-4);
+    const pad=isolated(products[1]);
+    if(pad){
+      c.save();c.translate(x+shift,y-3);c.scale(1,.082);c.rotate(spin*.36);
+      c.drawImage(pad,-44,-44,88,88);c.restore();
+    }
+    box(x-43+shift,y-3,86,3,products[1].sku==='2608902403'?'#354e6e':'#913c30',1);
+   }
+   const [gripX,gripY]=grip||[x,y-50];
+   if(hand||op==='sand'){
+     const swept=hand?Math.min(1,a*5):Math.min(1,a*3);
+     const boundary=.5-.5*Math.cos(Math.PI*swept);
+     for(let j=0;j<36;j++){
+       const q=j/36,px=213+298*q,py=edge(q);
+       if(q>boundary)stroke('#ba7336',1.7,[px,py+4],[px+3,py-1-j%4]);
+       else stroke('#ffedae',2,[px,py+1],[px+8,edge(q+1/36)+1]);
+     }
    }
    if(moving&&!hand&&op!=='screw')for(let n=0;n<20;n++){
     const q=(time*3+n*.17)%1;dot(x+Math.sin(n*17)*q*55,edge(v)-Math.sin(q*Math.PI)*19,2*(1-q),'#ffce87');
    }
-   // Close view of the sleeve and glove, entering from the upper left.
-   stroke('#187b59',31,[shoulder,132],[shoulder+21,gripY+12],[gripX-14,gripY-6]);
-   stroke('#51bc69',20,[shoulder,129],[shoulder+21,gripY+9],[gripX-18,gripY-7]);
-   stroke(red,18,[gripX-26,gripY-2],[gripX-10,gripY-24]);
-   ellipse(c,gripX,gripY,24,15,gold);ellipse(c,gripX+15,gripY+7,11,7,'#f4a938');
+   const elbowX=shoulder-side*19,elbowY=gripY+18;
+   stroke('#125945',24,[shoulder,132],[elbowX,elbowY],[gripX+side*9,gripY]);
+   stroke('#38a565',17,[shoulder,129],[elbowX,elbowY-3],[gripX+side*10,gripY-2]);
+   stroke('#cf3145',18,[gripX+side*20,gripY+3],[gripX+side*16,gripY-6]);
+   ellipse(c,gripX,gripY,17,12,'#dc8017');ellipse(c,gripX,gripY-3,17,11,gold);
+   ellipse(c,gripX-side*11,gripY+4,7,5,'#ffb333');
    if(!s.hideInset){box(507,11,85,78,'#f9efcc',15);if(s.shift?.phase==='fix'){c.save();c.translate(548,58);c.scale(.65,.65);sleigh(c,0,0,time);c.restore();}else toy(c,id,549,56,1.13,0,time);}
   }
   const cap=op==='hand'?2:op==='screw'?2:1;
@@ -637,7 +726,7 @@ const ChristmasArt=(()=>{
    for(const [i,p] of s.bag.entries())medal(c,p,661+i*54,179,24);
    c.restore();
  }
- return{productImage,benchLive,warehouse,welcome,map,lighting,santaWalk,draw,demonstration,actor,toy,sleigh,tree,round,label,glow,colors};
+ return{toolBody,productImage,benchLive,warehouse,welcome,map,lighting,santaWalk,draw,demonstration,actor,toy,sleigh,tree,round,label,glow,colors};
 })();
 </script><script id="christmas-cartoon">/* Articulated story stage. It never writes to the playable world. */
 const ChristmasStory=(()=>{
@@ -1107,7 +1196,7 @@ function closeUp(state,x,y,r){
  c.restore()
 }
 let camX=735,camY=142;
-const operationTime=4.4;
+const operationTime=5.1;
 function warehouseView(x,y,w,h){
  const elf=game.shift.workers.find(a=>a.item);
  const zoom=Math.max(w/960,h/396,Math.min(w/375,h/245));
@@ -1180,7 +1269,7 @@ function bench(){
  const top=mobile?172:148,room=H-top-12;
  const size=mobile?Math.min((W-36)/3,room*.26,164):Math.min(room/3.3,W*.19);
  const available=mobile?room-size-22:room,span=mobile?W-16:W-size-48;
- const crop=check?600:clamp(span*267/available,kind==='hand'||kind==='sand'?362:310,600);
+ const crop=check?600:clamp(span*267/available,kind==='hand'||kind==='sand'?362:kind.startsWith('cut')?348:310,600);
  state.hideInset=!check;
  A.demonstration(dc,state,reduced);
  const start=check?0:clamp((state.focus||300)-crop/2,0,600-crop);
@@ -1199,12 +1288,13 @@ function bench(){
  box(x-w/2,y+h-7,w*frac,7,3,gold);c.restore();
  if(!check){
    const radius=Math.min(62,h*.21,w*.158);
-   const cx=x+w/2-radius-9,cy=Math.max(top+radius,y+radius+9-52);
+   const cx=x+(['drill','screw'].includes(kind)?-1:1)*(w/2-radius-9),cy=Math.max(top+radius,y+radius+9-52);
    closeUp(state,cx,cy,radius);
    const px=x-w/2+(state.pointX-start)*w/crop,py=y+state.pointY*h/267;
    if(frac>.16&&frac<.83)cue(px,py,12)
  }
- bubble('Tobi',r.operations[op][1]+' • '+(op+1)+'/3');
+ const explain={drill:'Fac o gaură de 3 mm pentru șurub.',screw:'Strâng cu bitul PH2.',cutStraight:'Pânza taie drept.',cutCurve:'Pânza îngustă urmează curba.',sand:'Șlefuiesc cu P180.',hand:'Netezesc cu P220.'};
+ bubble('Tobi',(explain[kind]||r.operations[op][1])+' • '+(op+1)+'/3');
  job.items.forEach((p,i)=>{
    const px=mobile?W/2+(i-1)*(size+8):W-size/2-12,py=mobile?H-15-size/2:top+room/2+(i-1)*(size+7);
    const on=active.includes(i);
@@ -1325,7 +1415,12 @@ function work(){
   }
   const movingTool=pointer&&held;
   const px=movingTool&&task()[1]!=='hold'?pointer.x:xx,py=movingTool&&task()[1]!=='hold'?pointer.y:yy;
-  if(obj==='driver')art(obj,tx+35,ty-38,1.05,.13*Math.sin(u*48));
+  if(obj==='driver'){
+   const angle=-.68,dir=Math.cos(angle),dy=Math.sin(angle);
+   c.save();c.translate(tx,ty);c.rotate(angle);
+   box(0,-3,26,6,3,'#c7d7e5',ink);box(5,-3,5,6,1,gold);c.restore();
+   A.toolBody(c,job.items[0],tx+25*dir,ty+25*dy,angle,.83)
+  }
   else art(obj,px,py,drag?1.24:.9);
   if(!held){
     const a=drag?ease((q-.15)*1.6):0;
