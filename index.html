@@ -474,12 +474,12 @@ const ChristmasArt=(()=>{
    const [ax,ay,z,hx,hy]=m,k=z*zoom;
    // Correct the perspective of the photographed shoe so it sits on the work surface.
    const slope=p.capabilities.includes('jigsawT')?.27:0;
-   c.save();c.translate(x,y);c.rotate(angle);c.scale(k,k);c.transform(1,slope,0,1,0,0);
-   const pad=12*180/(img.width-24);c.drawImage(img,-ax-pad,-ay-pad,180+pad*2,180+pad*2);c.restore();
+   if(c){c.save();c.translate(x,y);c.rotate(angle);c.scale(k,k);c.transform(1,slope,0,1,0,0);
+   const pad=12*180/(img.width-24);c.drawImage(img,-ax-pad,-ay-pad,180+pad*2,180+pad*2);c.restore()}
    return [x+k*((hx-ax)*Math.cos(angle)-(hy-ay+slope*(hx-ax))*Math.sin(angle)),y+k*((hx-ax)*Math.sin(angle)+(hy-ay+slope*(hx-ax))*Math.cos(angle))]
  }
  // One articulated model per repair. All poses share the same socket coordinates.
- const sockets=[[59,0],[44,11],[6,9],[60,-12],[0,-52],[69,11]];
+ const sockets=[[59,0],[44,11],[6,9],[60,-19],[0,-36],[69,11]];
  function repairToy(c,id,x,y,pose={}){
   const {broken=false,join=1,run=0,t=0,work=false,cut=1,finish=1,bolt=1,gift=false}=pose;
   const dark='#142d49',red='#e43a4c',gold='#ffc641',white='#fff3d4',blue='#218cc1',teal='#26c8b3';
@@ -551,12 +551,15 @@ const ChristmasArt=(()=>{
    panel(-121,-2,239,35,13,red);panel(-85,-46,103,50,16,red);
    windowAt(-77,-40,40,32);windowAt(-31,-40,39,32);
    panel(-44,8,43,12,4,gold);panel(103,7,17,14,4,white);
-   wheel(-76,33,21);wheel(77,33,21);panel(19,0,80,12,4,'#edb769');
+   wheel(-76,33,21);wheel(77,33,21);panel(10,0,100,16,5,'#edb769');
    c.save();c.translate(60,0);c.rotate(wiggle*.2);
-   panel(-33,-23,18,23,3,'#cbd7d9');panel(15,-23,18,23,3,'#cbd7d9');
-   line(dark,4,[-16,-12],[16,-12]);c.restore();
-   if(!work){c.save();c.translate(0,-36*(1-join));panel(29,-29+wiggle*6,63,24,6,'#768eaa');dot(60,-16+wiggle*6,10,dark);
-    line(gold,4,[60,-16+wiggle*6],[60+8*Math.cos(t*12*run),-16+wiggle*6+8*Math.sin(t*12*run)]);c.restore()}
+   panel(-44,-27,24,27,4,'#cbd7d9');panel(20,-27,24,27,4,'#cbd7d9');
+   line(dark,4,[-20,-12],[20,-12]);c.restore();
+   if(!work){c.save();c.translate(0,-36*(1-join)+wiggle*7);panel(16,-41,88,41,9,'#768eaa');
+    panel(22,-35,76,29,6,'#a8c9da');
+    for(const dx of [30,36,84,90])line(dark,3,[dx,-29],[dx,-13]);
+    dot(60,-21,18,dark);dot(60,-21,14,'#446587');
+    line(gold,5,[60,-21],[60+11*Math.cos(t*12*run),-21+11*Math.sin(t*12*run)]);dot(60,-21,4,white);c.restore()}
    if(run)for(let j=0;j<3;j++)line(white,3,[-139,4+j*9],[-121,4+j*9])
   }else if(id===4){
    panel(-83,-10,166,63,5,'#e88942');panel(-90,46,180,11,4,'#a34146');
@@ -581,11 +584,13 @@ const ChristmasArt=(()=>{
    c.save();c.translate(-77,-72);c.rotate(rhythm*.48);panel(-10,0,20,19,8,gold);line(white,4,[-11,18],[11,18]);dot(0,22,4,gold);c.restore();panel(-116,-15,143,45,17,red);
    panel(-125,-64,40,12,6,gold);line(gold,6,[-110,5],[14,5],[35,0],[83,0]);
    for(let i=0;i<3;i++){const a=-89+i*32;panel(a,-40,29,25,4,[blue,teal,red][i]);line(gold,5,[a+14,-39],[a+14,-15])}
-   line(gold,9,[-84,26],[-84,50]);line(gold,9,[69,0],[69,43+wiggle*6]);
+   line(gold,9,[-84,26],[-84,50]);line(gold,9,[69,0],[69,50+wiggle*6]);
    c.save();c.translate(-84,50);c.rotate((1-bolt)*.09+wiggle*.025);
    line('#ffa81f',8,[-33,0],[180,0],[200,-10],[203,-26],[193,-32]);c.restore();
-   panel(51,0,36,17,5,'#eab445');
-   if(bolt===1&&!work)pivot(69,8);
+   panel(39,0,60,27,8,'#eab445');
+   for(const a of [48,90])dot(a,13,3,white);
+   dot(69,13,12,dark);dot(69,13,8,'#73354a');
+   if(bolt===1&&!work){c.save();c.translate(69,13);c.scale(1.48,1.48);pivot(0,0);c.restore()}
    if(gift){panel(-37,-73,34,32,4,red);line(gold,6,[-20,-72],[-20,-41])}
   }
   c.restore()
@@ -604,6 +609,25 @@ const ChristmasArt=(()=>{
   function stroke(col,w,...pts){c.beginPath();c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';for(const p of pts)c.lineTo(...p);c.stroke();}
   const model=s.shift?.phase==='fix'?5:id,ox=319,oy=192;
   const diagnostic=s.diagnostic;
+  // Place the torso within reach, then solve the elbow from two equal sleeve lengths.
+  function worker(gx,gy,side,base){
+   const sy=Math.min(base+37,Math.max(base-18,gy-35));
+   const sx=gx+side*Math.max(33,Math.min(66,Math.sqrt(Math.max(0,78**2-(gy-sy)**2))));
+   const cx=sx+side*23;
+   c.save();c.translate(cx,sy+71);c.scale(-side,1);
+   actor(c,'Tobi',0,0,time,{scale:2.57,reaching:true,reduced});c.restore();
+   return (hx,hy)=>{
+    const wx=hx+side*9,dx=wx-sx,dy=hy-sy,d=Math.max(1,Math.hypot(dx,dy));
+    const bend=Math.sqrt(Math.max(0,44**2-d*d/4));
+    const ex=sx+dx/2+side*dy/d*bend,ey=sy+dy/2-side*dx/d*bend;
+    stroke('#125945',24,[sx,sy],[ex,ey],[wx,hy]);
+    stroke('#38a565',17,[sx,sy-3],[ex,ey-3],[wx,hy-2]);
+    c.save();c.translate(hx,hy);c.rotate(Math.atan2(ey-hy,ex-hx));
+    stroke('#cf3145',10,[17,-9],[17,9]);
+    ellipse(c,0,0,16,12,'#dc8017');ellipse(c,0,-2,16,11,gold);
+    ellipse(c,-9,6,7,5,'#ffb333');c.restore()
+   }
+  }
   c.save();
   if(s.expanded){c.scale(1.5,1.5);c.translate(50,33)}
   else c.scale(c.canvas?.width/600||1,c.canvas?.height/320||1);
@@ -611,18 +635,19 @@ const ChristmasArt=(()=>{
   for(let x=-34;x<650;x+=22)for(let y=-12;y<238;y+=22)dot(x,y,2,'#28536a');
   box(-50,245,700,75,'#985336',0);box(-50,245,700,14,'#de9358',0);
   if(op==='inspect'||diagnostic){
-   actor(c,'Tobi',162,247,time,{scale:2.86,wave:!diagnostic,reduced});
    const join=diagnostic?1:ease(u/.34),run=diagnostic?0:ease((u-.34)/.16);
    s.focus=300;
-   repairToy(c,model,355,187,{t:time,broken:diagnostic,bolt:diagnostic?0:1,join,run,finish:diagnostic?0:1});
-   if(!diagnostic&&[2,3,4].includes(model)&&u<.44){
-     const reach=ease(u/.06)*ease((.44-u)/.12);
-     const px=355+(model===2?65+32*(1-join):model===3?60:0);
-     const py=187+(model===2?0:model===3?-30-36*(1-join):-72+19*join)-220*(1-reach);
-     stroke('#145a48',26,[px+36,py-134],[px,py-22]);
-     stroke('#369a63',18,[px+36,py-134],[px,py-22]);
-     stroke(red,19,[px-10,py-18],[px+13,py-18]);ellipse(c,px,py-4,19,12,gold);dot(px-15,py+1,7,'#ed991d')
-   }
+   const mounting=!diagnostic&&[2,3,4].includes(model)&&u<.36;
+   const center=mounting&&model!==4?355-60*(1-ease((u-.29)/.07)):355;
+   const px=center+(model===2?65+32*(1-join):model===3?60:0);
+   const py=187+(model===2?0:model===3?-40-36*(1-join):-72+19*join);
+   let sleeve;
+   if(mounting){
+    c.save();c.beginPath();c.rect(85,0,454,244);c.clip();
+    sleeve=worker(px,py,model===4?-1:1,128);c.restore()
+   }else actor(c,'Tobi',162,247,time,{scale:2.86,wave:!diagnostic,reduced});
+   repairToy(c,model,center,187,{t:time,broken:diagnostic,bolt:diagnostic?0:1,join,run,finish:diagnostic?0:1});
+   if(sleeve)sleeve(px,py);
    if(diagnostic){
      const [dx,dy]=sockets[model],px=355+dx,py=187+dy;
      c.strokeStyle='#ff493d';c.lineWidth=5;c.beginPath();c.arc(px,py,22+Math.sin(time*7)*4,0,Math.PI*2);c.stroke();
@@ -634,12 +659,18 @@ const ChristmasArt=(()=>{
    const v=hand?.5-.49*Math.cos(a*Math.PI*5):op==='sand'?.5-.48*Math.cos(a*Math.PI*3):1-a;
    const x=ox+(drill?sockets[model][0]:curve?-92+184*v:model===2?4+120*v:hand?118*v:31+60*v);
    const y=drill?oy:edge(v)-lift*(curve?.35:1);
-   const side=drill?1:-1,shoulder=drill?ox+153:Math.max(ox-117,x-(hand?72:80));
-   const shoulderY=drill?132:79;
+   const screw=op==='screw',depth=screw?20*a:20*Math.sin(a*Math.PI);
+   const seat=192+(screw?depth-20:depth),tip=seat-lift*.64;
+   const length=screw?26:44,head=tip-length;
+   const angle=Math.atan((curve?120*(2*v-1):0)/184);
+   const sponge=products[2],tilt=sponge.sku==='201114'?.47:sponge.sku==='201083'?.34:.38;
+   const shift=moving?2.3*Math.sin(spin):0;
+   const mount=drill?[products[0],x,head,-Math.PI/2,.81]:hand?[sponge,x,y,angle+tilt]:cut?[products[0],x,y,0,curve?.81:.91]:[products[0],x+shift,y-4,0,.89];
+   const [gx,gy]=toolBody(null,...mount)||[x,y-50];
    s.pointX=x;s.pointY=edge(v);
    s.focus=drill?ox+23:curve?ox-32:ox-10;
    c.save();c.beginPath();c.rect(-50,-33,700,207);c.clip();
-   actor(c,'Tobi',shoulder+side*17,drill?204:146,time,{scale:2.57,reaching:true,reduced});
+   const sleeve=worker(gx,gy-(hand?7:0),drill?1:-1,drill?128:83);
    c.restore();
    const rear=drill?174:112;
    box(-50,rear,700,245-rear,'#885039',0);box(-50,rear,700,10,'#d58f56',0);
@@ -654,9 +685,6 @@ const ChristmasArt=(()=>{
    }
    let grip;
    if(drill){
-    const screw=op==='screw',depth=screw?20*a:20*Math.sin(a*Math.PI);
-    const seat=192+(screw?depth-20:depth),tip=seat-lift*.64;
-    const length=screw?26:44,head=tip-length;
     s.pointY=screw?seat:192+depth*.45;
     // Cutaway of the pilot hole, then the screw entering the same pilot hole.
     box(x-4,192,8,screw?23:20*Math.sin(Math.min(.5,a)*Math.PI),'#613920',1);
@@ -682,12 +710,10 @@ const ChristmasArt=(()=>{
      }
      stroke(ink,2,[x-4,tip-3],[x,tip],[x+4,tip-3]);
     }
-    grip=toolBody(c,products[0],x,head,-Math.PI/2,.81);
+    grip=toolBody(c,...mount);
     stroke('#98adbd',2,[x-5,head],[x+5,head]);
    }else if(hand){
-    const angle=Math.atan((curve?120*(2*v-1):0)/184);
-    const sponge=products[2],tilt=sponge.sku==='201114'?.47:sponge.sku==='201083'?.34:.38;
-    grip=toolBody(c,sponge,x,y,angle+tilt);
+    grip=toolBody(c,...mount);
     if(grip)grip[1]-=7;
     c.save();c.translate(x,y);c.rotate(angle);
     stroke('#ffe4a6',2,[-14,0],[14,0]);c.restore();
@@ -698,12 +724,11 @@ const ChristmasArt=(()=>{
     box(x-b,strokeY,b*2,83,'#a6b3ba',1);
     stroke(light,1.4,[x+b-1,strokeY],[x+b-1,strokeY+80]);
     for(let n=0;n<16;n++){const h=strokeY+8+n*4.5;stroke(ink,1.4,[x-b,h],[x-b-2,h-2],[x-b,h+2])}
-    c.restore();grip=toolBody(c,products[0],x,y,0,curve?.81:.91);
+    c.restore();grip=toolBody(c,...mount);
     box(x-24,y-4,62,4,'#adb9bc',2);
    }else{
-    const shift=moving?2.3*Math.sin(spin):0;
     box(x-42+shift,y-11,84,8,'#202838',4);
-    grip=toolBody(c,products[0],x+shift,y-4,0,.89);
+    grip=toolBody(c,...mount);
     const pad=isolated(products[1]);
     if(pad){
       c.save();c.translate(x+shift,y-3);c.scale(1,.082);c.rotate(spin*.36);
@@ -715,12 +740,7 @@ const ChristmasArt=(()=>{
    if(moving&&!hand&&op!=='screw')for(let n=0;n<20;n++){
     const q=(time*3+n*.17)%1;dot(x+Math.sin(n*17)*q*55,edge(v)-Math.sin(q*Math.PI)*19,2*(1-q),'#ffce87');
    }
-   const elbowX=(shoulder+gripX)/2,elbowY=drill?Math.min(152,gripY+22):Math.max(59,gripY-22);
-   stroke('#125945',24,[shoulder,shoulderY],[elbowX,elbowY],[gripX+side*9,gripY]);
-   stroke('#38a565',17,[shoulder,shoulderY-3],[elbowX,elbowY-3],[gripX+side*10,gripY-2]);
-   stroke('#cf3145',18,[gripX+side*20,gripY+3],[gripX+side*16,gripY-6]);
-   ellipse(c,gripX,gripY,17,12,'#dc8017');ellipse(c,gripX,gripY-3,17,11,gold);
-   ellipse(c,gripX-side*11,gripY+4,7,5,'#ffb333');
+   sleeve(gripX,gripY);
    if(!s.hideInset){box(507,11,85,78,'#f9efcc',15);if(s.shift?.phase==='fix'){c.save();c.translate(548,58);c.scale(.65,.65);sleigh(c,0,0,time);c.restore();}else toy(c,id,549,56,1.13,0,time);}
   }
   const cap=op==='hand'?2:op==='screw'?2:1;
@@ -1208,7 +1228,7 @@ const words={orbital125:'Netezim lemnul cu un șlefuitor rotund de 125 mm.',disc
 const actions=['Atinge trenul să plece!','Atinge brațul să salute!','Apasă pârghia!','Atinge motorul să pornească!','Atinge căsuța să cânte!','Atinge sania să alunece!','Sună din clopoțel!','Pune cadoul în sanie!'];
 const faults=['Vagonul are așchii!','Brațul atârnă!','Pârghia e ruptă!','Motorul se clatină!','Acoperișul e crăpat!','Patina s-a desprins!'];
 const tests=['Vagonul e neted. Trenul pleacă!','Robotul poate saluta!','Pârghia mișcă gura!','Motorul stă fix. La drum!','Acoperișul e la loc. Ascultă!','Patina ține. Sania alunecă!'];
-const diagnosisTime=2.2;
+const diagnosisTime=3;
 const titles=['Trenulețul','Robotul','Spărgătorul','Mașinuța','Căsuța muzicală','Sania','Sania','Cadourile'];
 let game,job,options=[],need='',picks={},wrong=0,op=0,elapsed=0;
 function audio(){
@@ -1419,7 +1439,7 @@ function bench(){
 }
 function finish(){
  finished=Math.min(5,level+1);
- change('prize');burst=0;chime([[330,440,523,659],[659,880,659],[262,196,392],[220,330,440,660],[523,659,784,1047,784,659],[440,550,660],[1047,1319,1047,1319],[523,659,784,1047]][level]);
+ change('prize');jump=burst=0;chime([[330,440,523,659],[659,880,659],[262,196,392],[220,330,440,660],[523,659,784,1047,784,659],[440,550,660],[1047,1319,1047,1319],[523,659,784,1047]][level]);
 }
 function advance(){
  if(level===7){change('flight','fly');return}
@@ -1479,6 +1499,35 @@ function layout(){
  const [dx,dy]=level===7?[0,-46]:level===6?[-77,-64]:level===2?[92,6]:A.sockets[Math.min(5,level)];
  return {x,y,z,tx:x+dx*z,ty:y+dy*z,sx:x,sy:H*.8}
 }
+// Small toy-specific finale. Keep all particles away from the next button.
+function victory(x,y,z,age){
+ if(reduced||age>2.6)return;
+ const hue=['#ffce54','#5fffd7','#ff796e','#8be7ff','#ffe471','#baf7ff'][Math.min(level,5)];
+ c.save();c.translate(x,y);c.scale(z,z);
+ c.globalAlpha=clamp((2.6-age)*2);
+ for(let i=0;i<26;i++){
+  const q=(age-i%7*.06)/1.92;
+  if(q<0||q>1)continue;
+  const dir=i%2?1:-1,px=dir*(132-112*q)+24*Math.sin(i*8+q*5);
+  const py=32-(134+i%6*11)*4*q*(1-q)+34*q;
+  c.save();c.translate(px,py);c.rotate(q*9+i);
+  if(i%3)box(-4,-7,8,14,2,i%2?hue:gold);
+  else S.star(c,0,0,10,cream);
+  c.restore()
+ }
+ for(let i=0;i<5;i++){
+  const q=(age*1.1+i/5)%1,dir=i%2?1:-1;
+  c.save();c.globalAlpha*=Math.sin(q*Math.PI);
+  const xx=dir*(70+64*q),yy=-55-55*q;
+  if(level===0)oval(-103+44*q,-74-q*57,6+12*q,6+12*q,cream);
+  else if(level===3)box(-136-22*q,-16+i*11,16+18*q,4,2,hue);
+  else if(level===1)S.star(c,80+55*q,-49-39*q+16*Math.sin(i*3),10,hue);
+  else if(level===5)S.star(c,-126+250*q,61+6*Math.sin(i*5),9,hue);
+  else label(level===2?'★':level===4||level===6?'♫':'✦',xx,yy,27,hue);
+  c.restore()
+ }
+ c.restore()
+}
 function work(){
  const {x,y,z,tx,ty,sx,sy}=layout(),done=stage==='prize',u=done?1:progress;
  const obj=item(),moving=stage==='gesture',f=clamp(time-jump),rejoice=done?Math.sin(f*Math.PI):0;
@@ -1492,7 +1541,8 @@ function work(){
  oval(x,top-18,166*z,22*z,'#973a364a');
  const model=Math.min(level,5);
  const run=done?1:progress;
- transform(x,y-rejoice*20,z,()=>A.repairToy(c,model,0,0,{t,run,gift:done&&level===7}));
+ if(done&&!reduced)A.glow(c,x,y,163*z,'#ffec82a0');
+ transform(x,y-(reduced?0:rejoice*24),z,()=>A.repairToy(c,model,0,0,{t,run,gift:done&&level===7}));
  if(moving&&level<7){
    if(!held){cue(tx,ty,33);hand(tx,ty)}
    return
@@ -1522,7 +1572,8 @@ function work(){
   }
  }else if(done){
   hit('celebrate',x,y,350*z,268*z);
-  if(time-burst<1)bells(x,y,clamp(time-burst));
+  victory(x,y,z,time-burst);
+  if(!reduced&&time-burst<1)bells(x,y,clamp(time-burst));
   if(time>.95)button('next',x,H*.82,48+Math.sin(t*4)*3);
  }
 }
