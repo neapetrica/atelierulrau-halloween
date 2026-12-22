@@ -9,3 +9,5 @@ Alege trei produse potrivite pentru fiecare reparație. Spiridușii aduc produse
 Catalogul și fotografiile sunt incluse pentru utilizare offline. Jocul este o simulare. Sculele reale sunt pentru adulți.
 
 Reconstruire cu Python 3 — python tools/build-game.py
+
+Fotografiile celor 42 de produse afișate sunt incluse offline la 480 sau 520 px pe latură, din originale AtelierulTau.ro de 600 px. Verificarea acoperirii se rulează cu node qa/photos.cjs.
