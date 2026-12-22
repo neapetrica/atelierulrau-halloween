@@ -1602,7 +1602,7 @@ function scene(){
   const yy=mobile?H*.182:H*.142;
   box(x-Math.min(W*.46,236),yy-39,Math.min(W*.92,472),78,35,ink);
   label(title,x,yy,Math.min(40,W*.085),cream);
-  button(win?'replay':'play',x,H*.817,Math.min(60,H*.099)+Math.sin(t*3)*2);
+  button(win?'replay':'play',x,H*(win?.79:.817),Math.min(60,H*(win?.083:.099))+Math.sin(t*3)*2);
   if(win&&time<2)bells(x,y-90,clamp(time/2));
  }else if(stage==='crash'||stage==='flight'){
   const flying=stage==='flight',q=ease(time/(flying?3.7:2.2)),v=Math.min(W/510,H/450,1.4);
@@ -1629,7 +1629,15 @@ function scene(){
     box(W-67,14,57,44,16,ink);label(n+'/3',W-38,36,20,gold)
    }
  }else if(stage==='crash')bubble('Santa','Ajută-mă să repar cinci jucării și sania!');
- else if(stage==='medal')label('5 ★   •   '+Math.floor(elapsed/60)+':'+String(Math.floor(elapsed%60)).padStart(2,'0')+'   •   '+wrong+' încercări în plus',x,H*.965,17,cream);
+ else if(stage==='medal'){
+   const clock=Math.floor(elapsed/60)+':'+String(Math.floor(elapsed%60)).padStart(2,'0');
+   const extra=wrong+(wrong===1?' încercare în plus':' încercări în plus');
+   const width=Math.min(W-24,480),height=Math.min(48,H*.078),cy=H-height/2-Math.min(18,H*.022);
+   box(x-width/2,cy-height/2,width,height,height/2,ink);
+   const stats='5 ★   •   '+clock+'   •   '+extra;
+   c.font='900 20px "Trebuchet MS",system-ui,sans-serif';
+   label(stats,x,cy,20*Math.min(1,(width-30)/c.measureText(stats).width),cream);
+ }
  if(preview)detail(preview)
 }
 
