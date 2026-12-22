@@ -4,7 +4,7 @@ Deschide index.html și apasă triunghiul verde. Există o singură aventură, f
 
 Apasă lupa pentru a vedea fotografia mărită, marca și codul produsului. Poți închide imaginea sau adăuga produsul în coș. În timpul reparației, lupa urmărește punctul de lucru. Mâna animată arată unde să atingi ecranul.
 
-Alege trei produse potrivite pentru fiecare reparație. Spiridușii aduc produsele din depozit. Verde înseamnă livrat. După o alegere greșită, o stea indică produsul potrivit. Atinge fotografia sculei sau a accesoriului în timpul demonstrației pentru a relua operația. Urmărește demonstrația lui Tobi și repetă gestul ilustrat pe jucărie. După cele cinci jucării, repară sania și încarcă darurile.
+Alege trei produse potrivite pentru fiecare reparație. Spiridușii aduc produsele din depozit. Verde înseamnă livrat. După o alegere greșită, o stea indică produsul potrivit. Atinge fotografia sculei sau a accesoriului în timpul demonstrației pentru a relua operația. Urmărește semnul roșu de pe piesa stricată, cele două operații și proba lui Tobi. Atinge mecanismul reparat ca să îl pornești. După cele cinci jucării, repară sania și încarcă darurile.
 
 Catalogul și fotografiile sunt incluse pentru utilizare offline. Jocul este o simulare. Sculele reale sunt pentru adulți.
 
