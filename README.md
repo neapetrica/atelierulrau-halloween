@@ -1,5 +1,17 @@
 # AtelierulTau.ro — Misiunea de Crăciun
 
+## Atelierul Moșului · 3+
+
+Deschide `index.html` și atinge triunghiul verde. Indicațiile audio în limba română pornesc la acest prim gest. Butonul din dreapta sus repetă indicația, iar difuzorul din stânga controlează sunetul. Jocul funcționează offline. Nu solicită microfonul.
+
+Alege o imagine, urmărește livrarea lui Piko și ajută-l pe Tobi să repare. Poți trage piesele, ține apăsat sau freca ecranul. Atingerile repetate ajută copiii care întâmpină dificultăți cu gesturile. După două alegeri greșite apare un indiciu luminos. Nu există cronometru sau penalizări. După cinci jucării, urmează patina, șurubul și cadoul. Moșul decolează și acordă medalia Micul Meșter.
+
+Fișierele `src/kids.js`, `src/kids.html` și `src/kids-voice.json` sunt incluse la compilare. Replicile sunt sintetizate local cu Piper și modelul [ro_RO-mihai-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/ro/ro_RO/mihai/medium/MODEL_CARD). Modelul nu este distribuit în joc.
+
+## Varianta contra timp
+
+Din zona „Pentru părinți”, rezolvă întrebarea aritmetică pentru a accesa catalogul și varianta anterioară. Reîncărcarea paginii deschide din nou aventura pentru copii.
+
 Joc Canvas 2D într-un singur fișier offline. Du-l pe Eugen la laptop și deschide magazinul. Ai 3 minute pentru a alege cât mai multe seturi de câte trei produse. Folosește butoanele, tastele 1–3 sau căutarea în catalog. Patru spiriduși caută produsele în paralel, iar trei bancuri repară jucăriile. Poți continua să alegi în timp ce echipa lucrează.
 
 Scorul numără doar jucăriile terminate înainte de trezirea Moșului. Cele cinci tipuri se repetă fără plafon. În final, selectează setul pentru patina saniei și apasă în verde pentru găurire, prindere și probă. Finalul nu este cronometrat. Decolarea încheie misiunea.
